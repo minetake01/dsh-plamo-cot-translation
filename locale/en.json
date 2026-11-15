@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PLaMo 3 Translate (local)",
+    "description": "Translate expanded reasoning with a PLaMo 3 Translate model running on this machine. Nothing is sent off the device.",
+    "detail": "docs/DETAIL.md"
+  }
+}

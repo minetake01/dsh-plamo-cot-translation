@@ -1,0 +1,8 @@
+- insert:
+    - id: translator
+      name: '@local/dsh-plamo-cot-translation/translator'
+    - id: cot-translation
+      name: '@local/dsh-plamo-cot-translation/cot'
+      config:
+        provider: plamo
+        targetLanguage: auto

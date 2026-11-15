@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PLaMo 3 Translate (ローカル)",
+    "description": "このマシンで動く PLaMo 3 Translate で展開された推論を翻訳します。テキストは端末外に送信されません。",
+    "detail": "docs/DETAIL.md"
+  }
+}
