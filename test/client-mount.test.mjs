@@ -20,11 +20,13 @@ test('client module: apply() mounts the Remote and both UI contributions', async
     ['conversation.chat.reasoning.body', 'plugins.bundle.config'])
 
   const body = registered.find(entry => entry.options.name === 'conversation.chat.reasoning.body')
-  assert.equal(body.options.locale, 'cotTranslation')
+  assert.equal(body.options.locale, 'plamoCotTranslation')
+  assert.equal(body.options.priority, -1,
+    'the single reasoning-body slot must use a priority distinct from the built-in plugin')
   assert.equal(typeof body.component, 'function')
 
   const settings = registered.find(entry => entry.options.name === 'plugins.bundle.config')
-  assert.equal(settings.options.locale, 'cotTranslation')
+  assert.equal(settings.options.locale, 'plamoCotTranslation')
   assert.equal(settings.options.key, BUNDLE, 'the page is keyed by the bundle package name')
   assert.equal(typeof settings.component, 'function')
   const face = settings.options.inject()
@@ -32,7 +34,7 @@ test('client module: apply() mounts the Remote and both UI contributions', async
   assert.equal(typeof face.hooks.language.getSnapshot, 'function')
   assert.equal(typeof face.save, 'function')
 
-  assert.deepEqual(requestedForms, ['translator', 'cot-translation'],
+  assert.deepEqual(requestedForms, ['plamo-translator', 'plamo-cot-translation'],
     'the page edits both profile entries the bundle declares')
   assert.equal(locales.length, 1, 'the plugin dictionary must be registered once')
   assert.deepEqual(Object.keys(locales[0].dictionaries).sort(), ['en', 'ja'])

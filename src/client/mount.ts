@@ -37,7 +37,7 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
     while (true) {
       const observed = revision
       lastReadRevision = observed
-      readTask = ctx.remote.cotTranslation.limits(lifetime.signal)
+      readTask = ctx.remote.plamoCotTranslation.limits(lifetime.signal)
       const result = await readTask
       if (isDisposed()) return undefined
       if (observed === revision) return result
@@ -90,13 +90,16 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
       if (isDisposed() || acceptedRevision !== revision || request.provider !== accepted.provider
         || (accepted.targetLanguage !== 'auto' && request.targetLanguage !== accepted.targetLanguage)
         || request.text.length > translationLimit.getSnapshot()) throw new Error('Translation preferences or limits changed')
-      const result = await ctx.remote.cotTranslation.translate({ ...request, sessionId }, signal)
+      const result = await ctx.remote.plamoCotTranslation.translate({ ...request, sessionId }, signal)
       if (!result.ok) throw result.error
       return result.value
     },
   })
   ctx.slots.inject('conversation.chat.reasoning.body', () => ctx.slots.register({
     name: 'conversation.chat.reasoning.body', locale: NS,
+    // The built-in cot-translation plugin occupies this single slot at priority 0; a distinct
+    // lower value keeps this body rendering while both plugins stay enabled.
+    priority: -1,
     inject: injected,
   }, TranslationBody))
   ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
@@ -126,7 +129,7 @@ export async function mountTranslation(ctx: Context, contribution: TypertRemoteC
   ctx.on('internal/plugin', (fiber) => { if (fiber === ctx.fiber && fiber.uid === null) lifetime.abort() })
   ctx.effect(() => () => { lifetime.abort() }, 'cot-translation: query cancellation')
   const unmountRemote = await ctx.remote.$mount(contribution)
-  const ui = ctx.inject(['remote.cotTranslation', ...inject.slice(1)], child => registerUi(child, lifetime))
+  const ui = ctx.inject(['remote.plamoCotTranslation', ...inject.slice(1)], child => registerUi(child, lifetime))
   try { await ui } catch (error) { await ui.dispose(); await unmountRemote(); throw error }
   return async () => { await ui.dispose(); await unmountRemote() }
 }

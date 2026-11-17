@@ -99,7 +99,7 @@ export class TranslationStorage {
           current()
           if (this.ctx.get('sessions')?.get(id) !== session) throw required()
         }
-        const append = <K extends 'plugin:translator/request' | 'plugin:translator/result'>(type: K,
+        const append = <K extends 'plugin:plamo-translator/request' | 'plugin:plamo-translator/result'>(type: K,
           data: import('@deepseek-ai/dsh-session/types').PluginRecordMap[K]): Promise<SessionSeq> => {
           const writing = (async () => {
             try {
@@ -120,8 +120,8 @@ export class TranslationStorage {
           return writing
         }
         return await operation({
-          request: data => append('plugin:translator/request', data),
-          async result(requestSeq, text) { await append('plugin:translator/result', { requestSeq, text }) },
+          request: data => append('plugin:plamo-translator/request', data),
+          async result(requestSeq, text) { await append('plugin:plamo-translator/result', { requestSeq, text }) },
         })
       } catch (error) {
         failure(error, signal)
@@ -152,8 +152,8 @@ export class TranslationStorage {
     const results = new Map<string, string>()
     for (const event of await this.read(id, persistence, signal, current)) {
       const record = pluginRecordOf(event)
-      if (record?.type === 'plugin:translator/request') requests.set(record.seq, requestData(record.data))
-      if (record?.type !== 'plugin:translator/result') continue
+      if (record?.type === 'plugin:plamo-translator/request') requests.set(record.seq, requestData(record.data))
+      if (record?.type !== 'plugin:plamo-translator/result') continue
       const data = record.data
       if (!object(data) || typeof data.requestSeq !== 'number' || !Number.isSafeInteger(data.requestSeq)
         || data.requestSeq < 0 || Object.is(data.requestSeq, -0) || typeof data.text !== 'string') throw invalid()

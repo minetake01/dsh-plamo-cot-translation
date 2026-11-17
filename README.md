@@ -14,16 +14,16 @@ PLaMo 1 本に整理し、推論サーバへ PFML3 プロンプトで直接投�
 
 ```
 .
-├─ cordis.patch.yml          # translator / cot-translation の 2 row
+├─ cordis.patch.yml          # plamo-translator / plamo-cot-translation の 2 row
 ├─ src/
-│  ├─ translator/            # Host: ctx.translator サービス（plamo プロバイダ）
+│  ├─ translator/            # Host: ctx.plamoTranslator サービス（plamo プロバイダ）
 │  │  ├─ index.ts            #   設定・ルーティング・Session 永続化の入口
 │  │  ├─ endpoint.ts         #   接続先検証（Host 設定と設定画面で共有）
 │  │  ├─ plamo.ts            #   PFML3 組み立て・/v1/completions・応答検証
 │  │  ├─ languages.ts        #   BCP 47 → PLaMo の言語コード
 │  │  ├─ storage.ts          #   Session への耐久記録とキャッシュ（upstream 由来）
 │  │  └─ error.ts, types.ts
-│  ├─ cot.ts                 # Host: ctx.cotTranslation（ブラウザ向け Remote）
+│  ├─ cot.ts                 # Host: ctx.plamoCotTranslation（ブラウザ向け Remote）
 │  ├─ client/                # ブラウザ: 推論本文の翻訳トグルと設定画面
 │  │  ├─ settings.ts         #   設定画面の下書き・保存・リセット
 │  │  └─ TranslationSettings.tsx
@@ -58,7 +58,7 @@ wsl -d Ubuntu -- bash /mnt/f/llm_servers/scripts/health.sh   # 翻訳までの�
 変更した項目は「上書き済み」になり、「デフォルトに戻す」でバンドル既定値に戻せます。ホーム側の
 `cordis.patch.yml` が同じキーを固定していると保存できないため、その指定は外してください。
 
-接続の微調整（タイムアウト、最大出力トークン、リクエスト文字数など）は `cordis.patch.yml` の `translator` 行で
+接続の微調整（タイムアウト、最大出力トークン、リクエスト文字数など）は `cordis.patch.yml` の `plamo-translator` 行で
 指定します。
 
 | キー | 既定 | 意味 |
@@ -106,5 +106,8 @@ node scripts/live-check.mjs   # en→ja / ja→en / en→zh-CN / en-US→ja-JP �
 
 - 翻訳は段落単位・逐次です（元実装と同じ）。長い推論では上から順に訳されます。
 - コードブロックを含む段落もそのまま翻訳対象になります。
+- ビルトインの `@deepseek-ai/dsh-experimental-cot-translation-bundle` と同時に有効にできます。
+  推論本文の翻訳 UI は 1 つだけなので、両方有効なときはこのバンドルの UI が優先されます。
+  ビルトイン側の UI を使う場合はこのバンドルを無効にしてください。
 - ライセンス: バンドル本体は MIT（upstream 由来）。モデル重みは同梱せず、PLaMo Community License に
   従って `F:\llm_servers` 側で取得します。商用利用の条件は同ライセンスを確認してください。

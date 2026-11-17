@@ -18,7 +18,7 @@ export { pfml3Prompt, stripTerminator } from './plamo.ts'
 declare module '@deepseek-ai/cordis' {
   interface Context {
     /** Local PLaMo 3 Translate with optional durable Session reuse. */
-    translator: Translator
+    plamoTranslator: Translator
   }
 }
 
@@ -67,7 +67,7 @@ export default class Translator extends Service {
   private readonly storage: TranslationStorage
 
   constructor(ctx: Context, private readonly config: Config) {
-    super(ctx, 'translator')
+    super(ctx, 'plamoTranslator')
     this.storage = new TranslationStorage(ctx)
     // The bundle page renders this entry's live fields; no schema-generated page exists.
     ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })

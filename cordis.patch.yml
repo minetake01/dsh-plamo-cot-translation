@@ -1,7 +1,7 @@
 - insert:
-    - id: translator
+    - id: plamo-translator
       name: '@local/dsh-plamo-cot-translation/translator'
-    - id: cot-translation
+    - id: plamo-cot-translation
       name: '@local/dsh-plamo-cot-translation/cot'
       config:
         provider: plamo

@@ -10,7 +10,7 @@ export type { TranslationBodyInjected, TranslationBodyProps } from './Translatio
 export type { TranslationSettingsInjected, TranslationSettingsProps } from './TranslationSettings.tsx'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
-  interface LocaleNamespaceMap { cotTranslation: import('./locales.ts').CotTranslationKey }
+  interface LocaleNamespaceMap { plamoCotTranslation: import('./locales.ts').CotTranslationKey }
 }
 
 /**

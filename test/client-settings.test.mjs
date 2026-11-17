@@ -42,7 +42,7 @@ function useObservable(observable, selector) {
 async function renderSettings({ translator = createSettingsForm(defaults), preferences = createSettingsForm({ targetLanguage: 'auto' }), providers = ['plamo'] } = {}) {
   document.body.innerHTML = '<div id="root"></div>'
   const { ctx, registered } = createClientContext({
-    forms: { translator, 'cot-translation': preferences }, providers,
+    forms: { 'plamo-translator': translator, 'plamo-cot-translation': preferences }, providers,
   })
   await clientModule.apply(ctx)
   const registration = registered.find(entry => entry.options.name === 'plugins.bundle.config')

@@ -5,8 +5,8 @@ import { endpointUrl } from '../translator/endpoint.ts'
 import { LANGUAGE_PREFERENCE_PATTERN } from '../preferences.ts'
 
 /** Profile entry ids whose volatile fields the bundle's page edits. */
-export const CONNECTION_ENTRY = 'translator'
-export const PREFERENCES_ENTRY = 'cot-translation'
+export const CONNECTION_ENTRY = 'plamo-translator'
+export const PREFERENCES_ENTRY = 'plamo-cot-translation'
 
 /** Package name that keys this bundle's configuration page on the Plugins page. */
 export const BUNDLE_NAME = '@local/dsh-plamo-cot-translation'
@@ -60,7 +60,7 @@ function parseEndpoint(draft: string | boolean): string | undefined {
   try { return endpointUrl(draft.trim()) } catch (_invalid) { return undefined }
 }
 
-/** Connection fields of the `translator` entry. */
+/** Connection fields of the `plamo-translator` entry. */
 const CONNECTION_FIELDS: readonly FieldSpec[] = [{
   key: 'plamoEndpoint', kind: 'text',
   parse: parseEndpoint,
@@ -237,8 +237,8 @@ export class TranslationSettingsModel {
   readonly language: SettingsSection
 
   /**
-   * @param translator - shared Host form for the `translator` entry.
-   * @param preferences - shared Host form for the `cot-translation` entry.
+   * @param translator - shared Host form for the `plamo-translator` entry.
+   * @param preferences - shared Host form for the `plamo-cot-translation` entry.
    */
   constructor(
     translator: ConfigForm<Record<string, unknown>>,

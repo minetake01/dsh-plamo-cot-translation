@@ -1,4 +1,5 @@
 /** Preferences and limits the browser reads before translating. */
+import type {} from '@deepseek-ai/dsh-typert-protocol'
 import type { TranslationProvider } from './translator/types.ts'
 
 /** Accepted provider and target-language preferences. */
@@ -17,4 +18,11 @@ export interface CotTranslationSnapshot {
   preferences: CotTranslationPreferences
   /** Routes currently eligible for translation. */
   availableProviders: readonly TranslationProvider[]
+}
+
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface RemoteErrorDetailsMap {
+    /** The local model or its Session-bound storage failed, without source text or provider response details. */
+    'plamoCotTranslation/failed': Record<string, never>
+  }
 }

@@ -1,7 +1,7 @@
 /** Locale-owned copy for reasoning translation and its settings page. */
 
 /** Dictionary namespace for this plugin. */
-export const NS = 'cotTranslation'
+export const NS = 'plamoCotTranslation'
 
 /** English copy and key source. */
 export const en = {

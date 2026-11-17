@@ -63,9 +63,9 @@ export interface TranslationResultRecord {
 declare module '@deepseek-ai/dsh-session/types' {
   interface PluginRecordMap {
     /** Provider-independent translation input, retained before dispatch. */
-    'plugin:translator/request': TranslationRequestRecord
+    'plugin:plamo-translator/request': TranslationRequestRecord
     /** Successful translation, retained before it is returned to the consumer. */
-    'plugin:translator/result': TranslationResultRecord
+    'plugin:plamo-translator/result': TranslationResultRecord
   }
 }
 

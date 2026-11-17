@@ -21,20 +21,20 @@ export interface Config {
 declare module '@deepseek-ai/cordis' {
   interface Context {
     /** Remote consumer of the local translation service. */
-    cotTranslation: CotTranslationController
+    plamoCotTranslation: CotTranslationController
   }
 }
 
 /** Optional reasoning translation delegates Session-bound storage to the translator. */
 export default class CotTranslationController extends TypertRemoteService {
-  static inject = ['translator', 'typert', 'sessionController']
+  static inject = ['plamoTranslator', 'typert', 'sessionController']
   static Config = z.object({
     provider: z.union(PROVIDER_PREFERENCES).default('plamo'),
     targetLanguage: z.string().pattern(LANGUAGE_PREFERENCE_PATTERN).default('auto').volatile(),
   })
 
   constructor(ctx: Context, private readonly config: Config) {
-    super(ctx, 'cotTranslation', { namespace: 'cotTranslation' })
+    super(ctx, 'plamoCotTranslation', { namespace: 'plamoCotTranslation' })
     ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
   }
 
@@ -46,9 +46,9 @@ export default class CotTranslationController extends TypertRemoteService {
   @Remote
   async limits(signal: AbortSignal): Promise<CotTranslationSnapshot> {
     signal.throwIfAborted()
-    const availableProviders = await this.ctx.translator.availableProviders(signal)
+    const availableProviders = await this.ctx.plamoTranslator.availableProviders(signal)
     signal.throwIfAborted()
-    return { maxTextChars: this.ctx.translator.maxTextChars,
+    return { maxTextChars: this.ctx.plamoTranslator.maxTextChars,
       preferences: { provider: this.config.provider, targetLanguage: this.config.targetLanguage.get() }, availableProviders }
   }
 
@@ -66,7 +66,7 @@ export default class CotTranslationController extends TypertRemoteService {
     try {
       const spec = this.resolveSelected(request)
       try {
-        return await this.ctx.translator.translate(spec, signal)
+        return await this.ctx.plamoTranslator.translate(spec, signal)
       } catch (error) {
         if (!(error instanceof TranslationError) || error.code !== 'TRANSLATION_SESSION_INACTIVE' || spec.sessionId === undefined) throw error
       }
@@ -84,10 +84,10 @@ export default class CotTranslationController extends TypertRemoteService {
       })
       await Promise.race([activation, cancelled.promise])
       signal.throwIfAborted()
-      return await this.ctx.translator.translate(this.resolveSelected(spec), signal)
+      return await this.ctx.plamoTranslator.translate(this.resolveSelected(spec), signal)
     } catch (_error) {
       signal.throwIfAborted()
-      throw new RemoteError('cotTranslation/failed', 'Translation failed', {})
+      throw new RemoteError('plamoCotTranslation/failed', 'Translation failed', {})
     }
   }
 
@@ -97,6 +97,6 @@ export default class CotTranslationController extends TypertRemoteService {
     if (provider !== accepted) throw new Error('Translation provider is not selected')
     const targetLanguage = this.config.targetLanguage.get()
     if (targetLanguage !== 'auto' && request.targetLanguage !== targetLanguage) throw new Error('Translation language is not selected')
-    return this.ctx.translator.resolve({ ...request, provider })
+    return this.ctx.plamoTranslator.resolve({ ...request, provider })
   }
 }

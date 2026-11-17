@@ -2,8 +2,10 @@
  * One-time migration of the generated Typert artifacts to this fork's single provider.
  *
  * The upstream artifacts are produced by @deepseek-ai/dsh-typert-generator from the Host
- * face model; they encode the provider enum that we narrowed to `plamo`. Re-run this only
- * after copying fresh artifacts from a newer Harness release. Idempotent.
+ * face model; they encode the provider enum we narrowed to `plamo` and the wire namespace
+ * the built-in plugin also registers. Both must be unique so this bundle can be enabled
+ * beside the built-in cot-translation plugin. Re-run this only after copying fresh
+ * artifacts from a newer Harness release. Idempotent.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -41,6 +43,8 @@ for (const file of ['src/typert/typert.host.js', 'src/typert/typert.remote-clien
   after = after.split(ENUM).join('"enum":["plamo"]')
   after = after.split('@deepseek-ai/dsh-experimental-client-ui-cot-translation').join('@local/dsh-plamo-cot-translation')
   after = after.split('@deepseek-ai/dsh-experimental-translator/types').join('@local/dsh-plamo-cot-translation/translator/types')
+  after = after.split('_deepseek_ai_dsh_experimental_client_ui_cot_translation_').join('_local_dsh_plamo_cot_translation_')
+  after = after.split('cotTranslation').join('plamoCotTranslation')
   after = rewriteTypesArray(after)
   writeFileSync(file, after)
   console.log(`${file}: ${before === after ? 'unchanged' : 'patched'}`)
