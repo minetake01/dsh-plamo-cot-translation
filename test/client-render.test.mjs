@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
 import { createClientContext } from './client-context.mjs'
+import { loadClientModule } from './load-client.mjs'
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://127.0.0.1/' })
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Element', 'Event', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) {
@@ -18,7 +19,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const React = await import('react')
 const { createRoot } = await import('react-dom/client')
 const act = React.act
-const clientModule = await import('../lib/client.js')
+const clientModule = loadClientModule()
 
 const labels = {
   original: '原文を表示', translation: '翻訳を表示', retry: '再試行',

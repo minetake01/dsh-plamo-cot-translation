@@ -81,7 +81,8 @@ npm test          # 翻訳ロジックとクライアント（翻訳 UI・設定
 - `test/logic.test.mjs` — PFML3 の組み立て、BCP 47 の正規化、終端トークンの除去、接続先の検証
 - `test/request.test.mjs` — 失敗時の分類（空応答・上限到達・HTTP エラー・応答サイズ・到達不能）と、
   到達不能でも別プロバイダへ流れないこと
-- `test/client-mount.test.mjs` — ビルド済み `lib/client.js` を実際に読み込み、Remote のマウント、
+- `test/client-mount.test.mjs` — ビルド済み `lib/client.js` を DSH のクライアントモジュールローダー
+  形式（`window.__ModuleLoader__.load`）で読み込み、Remote のマウント、
   `conversation.chat.reasoning.body` と `plugins.bundle.config` への登録が成立すること
 - `test/client-render.test.mjs` — jsdom 上で実コンポーネントを描画し、完了した段落が
   順に翻訳要求され、訳文が DOM に反映されること

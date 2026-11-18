@@ -2,7 +2,7 @@
     - id: plamo-translator
       name: '@local/dsh-plamo-cot-translation/translator'
     - id: plamo-cot-translation
-      name: '@local/dsh-plamo-cot-translation/cot'
+      name: '@local/dsh-plamo-cot-translation'
       config:
         provider: plamo
         targetLanguage: auto

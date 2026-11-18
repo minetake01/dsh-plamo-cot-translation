@@ -5,11 +5,10 @@
   "description": "PLaMo 3 Translate running on this machine, connected to expanded reasoning",
   "type": "module",
   "icon": "./icon.svg",
-  "main": "lib/index.js",
+  "main": "lib/cot.js",
   "exports": {
-    ".": "./lib/index.js",
+    ".": "./lib/cot.js",
     "./translator": "./lib/translator.js",
-    "./cot": "./lib/cot.js",
     "./client": "./lib/client.js",
     "./typert": "./lib/typert.host.js",
     "./remote": "./lib/typert.remote-client.js",

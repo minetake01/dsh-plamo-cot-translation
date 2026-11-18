@@ -6,10 +6,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BUNDLE, createClientContext } from './client-context.mjs'
+import { loadClientModule } from './load-client.mjs'
 
 test('client module: apply() mounts the Remote and both UI contributions', async () => {
-  const module = await import('../lib/client.js')
+  const module = loadClientModule()
   assert.deepEqual(module.inject, ['remote', 'slots', 'locale', 'configForms'])
+  assert.equal(typeof module.apply, 'function')
 
   const { ctx, registered, mounted, locales, requestedForms } = createClientContext()
   const dispose = await module.apply(ctx)

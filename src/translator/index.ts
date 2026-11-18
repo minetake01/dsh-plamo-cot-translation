@@ -52,7 +52,9 @@ export interface Config {
 export default class Translator extends Service {
   static Config = z.object({
     provider: z.string().default('plamo'),
-    plamoEndpoint: z.transform(z.string(), endpointUrl).default('http://127.0.0.1:8000/v1').volatile(),
+    // A transform cannot survive the settings form's schema projection, so the URL is
+    // normalized when it is read for a request instead of when the config is parsed.
+    plamoEndpoint: z.string().default('http://127.0.0.1:8000/v1').volatile(),
     plamoModel: z.string().default('plamo-3-translate').volatile(),
     plamoAddSpecialTokens: z.boolean().default(true).volatile(),
     plamoTimeoutMs: z.natural().min(1).max(2_147_483_647).default(30_000),
@@ -88,8 +90,12 @@ export default class Translator extends Service {
   async availableProviders(signal?: AbortSignal): Promise<readonly TranslationProvider[]> {
     const combined = this.signal(signal)
     const probeSignal = AbortSignal.any([combined, AbortSignal.timeout(this.config.probeTimeoutMs)])
-    const task = Promise.resolve().then(async (): Promise<readonly TranslationProvider[]> =>
-      (await probePlamo(this.plamoConfig(), probeSignal)) ? ['plamo'] : [])
+    const task = Promise.resolve().then(async (): Promise<readonly TranslationProvider[]> => {
+      // An unusable endpoint is a connection problem the settings page must still be able to fix.
+      let plamo: PlamoConfig
+      try { plamo = this.plamoConfig() } catch (_invalid) { return [] }
+      return await probePlamo(plamo, probeSignal) ? ['plamo'] : []
+    })
     this.track(task)
     return task
   }
@@ -159,8 +165,12 @@ export default class Translator extends Service {
 
   /** @returns the request-time settings, read from the live references the settings page edits. */
   private plamoConfig(): PlamoConfig {
+    let plamoEndpoint: string
+    try { plamoEndpoint = endpointUrl(this.config.plamoEndpoint.get()) } catch (_invalid) {
+      throw new TranslationError('TRANSLATION_UNAVAILABLE', 'The configured PLaMo endpoint is not a valid HTTP(S) URL')
+    }
     return {
-      plamoEndpoint: this.config.plamoEndpoint.get(),
+      plamoEndpoint,
       plamoModel: this.config.plamoModel.get(),
       plamoTimeoutMs: this.config.plamoTimeoutMs,
       plamoMaxOutputTokens: this.config.plamoMaxOutputTokens,
