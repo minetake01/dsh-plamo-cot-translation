@@ -1,10 +1,11 @@
 # PLaMo 3 Translate (local) for expanded reasoning
 
+[![CI](https://github.com/minetake01/dsh-plamo-cot-translation/actions/workflows/ci.yml/badge.svg)](https://github.com/minetake01/dsh-plamo-cot-translation/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/minetake01/dsh-plamo-cot-translation)](https://github.com/minetake01/dsh-plamo-cot-translation/releases)
+[![License: MIT](https://img.shields.io/github/license/minetake01/dsh-plamo-cot-translation)](LICENSE)
+
 DSH の「思考（reasoning）」を展開したときのテキストを、**このマシン上で動く PLaMo 3 Translate** で翻訳する
 バンドルです。テキストは端末外に出ません。
-
-- 推論サーバ: `F:\llm_servers`（OpenAI 互換 `/v1`、vLLM + `pfnet/plamo-3-translate-0.8b-W4A16`）
-- バンドル: このリポジトリ（`@local/dsh-plamo-cot-translation`）
 
 元にしているのは DSH `0.2.2-rc.3` の `@deepseek-ai/dsh-experimental-cot-translation-bundle` と
 その 2 依存パッケージです。元の 4 プロバイダ（google / bing / deepseek-account / deepseek-official）は
@@ -14,31 +15,62 @@ PLaMo 1 本に整理し、推論サーバへ PFML3 プロンプトで直接投�
 
 ```
 .
-├─ cordis.patch.yml          # plamo-translator / plamo-cot-translation の 2 row
+├─ .github/workflows/       # CI（build + test）とリリース（tag → GitHub Release）
+├─ cordis.patch.yml         # plamo-translator / plamo-cot-translation の 2 row
 ├─ src/
-│  ├─ translator/            # Host: ctx.plamoTranslator サービス（plamo プロバイダ）
-│  │  ├─ index.ts            #   設定・ルーティング・Session 永続化の入口
-│  │  ├─ endpoint.ts         #   接続先検証（Host 設定と設定画面で共有）
-│  │  ├─ plamo.ts            #   PFML3 組み立て・/v1/completions・応答検証
-│  │  ├─ languages.ts        #   BCP 47 → PLaMo の言語コード
-│  │  ├─ storage.ts          #   Session への耐久記録とキャッシュ（upstream 由来）
+│  ├─ translator/           # Host: ctx.plamoTranslator サービス（plamo プロバイダ）
+│  │  ├─ index.ts           #   設定・ルーティング・Session 永続化の入口
+│  │  ├─ endpoint.ts        #   接続先検証（Host 設定と設定画面で共有）
+│  │  ├─ plamo.ts           #   PFML3 組み立て・/v1/completions・応答検証
+│  │  ├─ languages.ts       #   BCP 47 → PLaMo の言語コード
+│  │  ├─ storage.ts         #   Session への耐久記録とキャッシュ（upstream 由来）
 │  │  └─ error.ts, types.ts
-│  ├─ cot.ts                 # Host: ctx.plamoCotTranslation（ブラウザ向け Remote）
-│  ├─ client/                # ブラウザ: 推論本文の翻訳トグルと設定画面
-│  │  ├─ settings.ts         #   設定画面の下書き・保存・リセット
+│  ├─ cot.ts                # Host: ctx.plamoCotTranslation（ブラウザ向け Remote）
+│  ├─ client/               # ブラウザ: 推論本文の翻訳トグルと設定画面
+│  │  ├─ settings.ts        #   設定画面の下書き・保存・リセット
 │  │  └─ TranslationSettings.tsx
-│  └─ typert/                # 生成物（下記「Typert 生成物」）
-├─ test/logic.test.mjs       # PFML3・言語コード・終端トークン・接続先のテスト
-└─ scripts/build.mjs         # lib/ と test-build/ を生成
+│  └─ typert/               # 生成物（下記「Typert 生成物」）
+├─ test/                    # ロジック・要求・クライアント配線・描画・設定画面のテスト
+├─ scripts/                 # ビルド、Typert 移行、実サーバ確認
+├─ docs/DETAIL.md           # プラグイン詳細ページに出す説明
+├─ locale/                  # en / ja の表示文言
+├─ LICENSE
+└─ package.json
 ```
+
+## インストール
+
+このバンドルは npm には公開していません（`private`）。配布物は GitHub Release の tarball です。
+どちらの方法でも、最後にディレクトリの絶対パスを DSH の Plugin Manager、または `plugin_manager` の
+`install_bundle`（`target` にディレクトリ）へ渡してインストールします。
+
+### リリースの tarball から
+
+```bash
+gh release download --repo minetake01/dsh-plamo-cot-translation --pattern '*.tgz'
+tar -xzf dsh-plamo-cot-translation-*.tgz
+```
+
+展開した `package` ディレクトリを指定します。`lib/` は同梱済みなのでビルドは不要です。
+
+### ソースから
+
+```bash
+git clone https://github.com/minetake01/dsh-plamo-cot-translation.git
+cd dsh-plamo-cot-translation
+npm ci --legacy-peer-deps
+npm run build
+```
+
+このディレクトリを指定します。
 
 ## 前提
 
-推論サーバが起動していること。
+OpenAI 互換の `/v1` を提供する PLaMo 3 Translate の推論サーバが、このマシンで動いていること
+（例: vLLM + `pfnet/plamo-3-translate-0.8b-W4A16`）。既定の接続先は `http://127.0.0.1:8000/v1` です。
 
-```powershell
-wsl -d Ubuntu -- bash /mnt/f/llm_servers/scripts/start.ps1   # 起動と疎通待ち
-wsl -d Ubuntu -- bash /mnt/f/llm_servers/scripts/health.sh   # 翻訳までの確認
+```bash
+curl -s http://127.0.0.1:8000/v1/models
 ```
 
 サーバが落ちていると翻訳は失敗し、原文がそのまま表示されます（他のプロバイダへ自動で逃げません）。
@@ -69,10 +101,10 @@ wsl -d Ubuntu -- bash /mnt/f/llm_servers/scripts/health.sh   # 翻訳までの�
 | `probeTimeoutMs` | `2000` | 起動確認（`/models`）の上限 |
 | `maxTextChars` | `4000` | 1 リクエストの最大 UTF-16 文字数（段落分割の境界） |
 
-## ビルドとテスト
+## 開発
 
-```powershell
-npm install --legacy-peer-deps
+```bash
+npm ci --legacy-peer-deps
 npm run build     # lib/ と test-build/ を生成
 npm test          # 翻訳ロジックとクライアント（翻訳 UI・設定画面）の配線
 ```
@@ -91,11 +123,20 @@ npm test          # 翻訳ロジックとクライアント（翻訳 UI・設定
 
 稼働中のサーバに対して、**この実装が組み立てた PFML3 をそのまま投げる**確認は次で行えます。
 
-```powershell
-node scripts/live-check.mjs   # en→ja / ja→en / en→zh-CN / en-US→ja-JP の 4 例
+```bash
+PLAMO_ENDPOINT=http://127.0.0.1:8000/v1 node scripts/live-check.mjs   # en→ja / ja→en / en→zh-CN / en-US→ja-JP の 4 例
 ```
 
 `lib/` は生成物です。`src/` を変えたら `npm run build` を実行してください。
+
+## CI とリリース
+
+- `CI`（`.github/workflows/ci.yml`）: `main` への push と pull request で、Node 24 の
+  `npm ci --legacy-peer-deps` → `npm run build` → `npm test`。
+- `Release`（`.github/workflows/release.yml`）: `v*` タグの push で同じ検証を通し、タグと `package.json` の
+  `version` が一致することを確かめてから、`npm pack` の tarball を GitHub Release に添付します。
+
+リリースは `version` を上げたコミットに、同じ名前のタグ（例: `v1.0.1`）を push して作ります。
 
 ## Typert 生成物
 
@@ -110,5 +151,9 @@ node scripts/live-check.mjs   # en→ja / ja→en / en→zh-CN / en-US→ja-JP �
 - ビルトインの `@deepseek-ai/dsh-experimental-cot-translation-bundle` と同時に有効にできます。
   推論本文の翻訳 UI は 1 つだけなので、両方有効なときはこのバンドルの UI が優先されます。
   ビルトイン側の UI を使う場合はこのバンドルを無効にしてください。
-- ライセンス: バンドル本体は MIT（upstream 由来）。モデル重みは同梱せず、PLaMo Community License に
-  従って `F:\llm_servers` 側で取得します。商用利用の条件は同ライセンスを確認してください。
+
+## ライセンス
+
+バンドル本体は MIT（upstream 由来）です。詳細は [LICENSE](LICENSE) を参照してください。
+モデル重みは同梱せず、PLaMo Community License に従って各自の環境で取得します。商用利用の条件は
+同ライセンスを確認してください。

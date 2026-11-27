@@ -13,7 +13,8 @@
 
 ## 前提
 
-このマシンで推論サーバが動いている必要があります（例: `F:\llm_servers` の起動スクリプト）。
+このマシンで、OpenAI 互換の `/v1` を提供する PLaMo 3 Translate の推論サーバが動いている必要があります
+（例: vLLM + `pfnet/plamo-3-translate-0.8b-W4A16`）。
 
 ## 設定
 

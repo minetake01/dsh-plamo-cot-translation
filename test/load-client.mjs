@@ -8,7 +8,7 @@ import React from 'react'
 import * as jsxRuntime from 'react/jsx-runtime'
 
 /** Package name the client module registers under. */
-export const BUNDLE = '@local/dsh-plamo-cot-translation'
+export const BUNDLE = 'dsh-plamo-cot-translation'
 
 /**
  * Load the built client module.

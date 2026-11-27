@@ -9,7 +9,7 @@ export const CONNECTION_ENTRY = 'plamo-translator'
 export const PREFERENCES_ENTRY = 'plamo-cot-translation'
 
 /** Package name that keys this bundle's configuration page on the Plugins page. */
-export const BUNDLE_NAME = '@local/dsh-plamo-cot-translation'
+export const BUNDLE_NAME = 'dsh-plamo-cot-translation'
 
 /** Which pages consume one namespace. */
 export type SectionName = 'connection' | 'language'

@@ -3,8 +3,8 @@ import { z } from 'zod'
 
 import { createTypertRemoteInfo } from '@deepseek-ai/dsh-typert-protocol/remote-info'
 
-let _local_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema$value
-const _local_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema = () => (_local_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema$value ??= z.object({
+let _dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema$value
+const _dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema = () => (_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema$value ??= z.object({
   'maxTextChars': z.number().describe('Maximum UTF-16 text length accepted by one translation request.'),
   'preferences': z.object({
   'provider': z.literal("plamo").describe('Explicit provider selection; requests never fall back to another provider.'),
@@ -12,18 +12,18 @@ const _local_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema 
 }).describe('Current accepted provider and target-language preferences.'),
   'availableProviders': z.array(z.literal("plamo")).describe('Anonymous endpoints and native paid routes currently eligible for translation.'),
 }))
-let _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema$value
-const _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema = () => (_local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema$value ??= z.object({
+let _dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema$value
+const _dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema = () => (_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema$value ??= z.object({
   'text': z.string().readonly().describe('Complete text submitted to the selected provider.'),
   'targetLanguage': z.string().readonly().describe('Destination language; common Chinese locale tags are normalized per provider.'),
   'sourceLanguage': z.string().readonly().optional().describe('Source language; omission uses automatic detection.'),
   'provider': z.literal("plamo").readonly().optional().describe('Endpoint selection; omission uses the service\'s configured provider.'),
   'sessionId': z.string().readonly().optional().describe('Existing Session for durable results; a cache miss requires it to be active. Omission keeps the call stateless.'),
 }))
-let _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema$value
-const _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema = () => (_local_dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema$value ??= z.string())
-let _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema$value
-const _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema = () => (_local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema$value ??= z.strictObject({
+let _dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema$value
+const _dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema = () => (_dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema$value ??= z.string())
+let _dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema$value
+const _dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema = () => (_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema$value ??= z.strictObject({
   'text': z.string().readonly().describe('Complete text submitted to the selected provider.'),
   'targetLanguage': z.string().readonly().describe('Destination language; common Chinese locale tags are normalized per provider.'),
   'sourceLanguage': z.string().readonly().optional().describe('Source language; omission uses automatic detection.'),
@@ -32,7 +32,7 @@ const _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0
 }))
 
 export const TYPERT_REMOTE = createTypertRemoteInfo({
-  package: '@local/dsh-plamo-cot-translation',
+  package: 'dsh-plamo-cot-translation',
   methods: {
     'plamoCotTranslation/limits': {
       service: 'plamoCotTranslation',
@@ -43,8 +43,8 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
       cancellation: { parameter: 'signal' },
       result: {
         mode: 'strict',
-        typeSymbol: '@local/dsh-plamo-cot-translation/types#CotTranslationSnapshot',
-        create: _local_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema,
+        typeSymbol: 'dsh-plamo-cot-translation/types#CotTranslationSnapshot',
+        create: _dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema,
         description: 'authoritative preferences, eligible routes, and maximum UTF-16 text length per request.',
         jsonSchema: {"type":"object","properties":{"maxTextChars":{"type":"number","description":"Maximum UTF-16 text length accepted by one translation request."},"preferences":{"type":"object","properties":{"provider":{"type":"string","enum":["plamo"],"description":"Explicit provider selection; requests never fall back to another provider."},"targetLanguage":{"type":"string","description":"BCP 47 language code, or auto to follow the UI language."}},"required":["provider","targetLanguage"],"additionalProperties":true,"description":"Current accepted provider and target-language preferences."},"availableProviders":{"type":"array","items":{"type":"string","enum":["plamo"]},"description":"Anonymous endpoints and native paid routes currently eligible for translation."}},"required":["maxTextChars","preferences","availableProviders"],"additionalProperties":true},
       },
@@ -61,14 +61,14 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: '@local/dsh-plamo-cot-translation/translator/types#TranslationRequest',
-            create: _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema,
+            typeSymbol: 'dsh-plamo-cot-translation/translator/types#TranslationRequest',
+            create: _dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0$schema,
             jsonSchema: {"type":"object","properties":{"text":{"type":"string","description":"Complete text submitted to the selected provider."},"targetLanguage":{"type":"string","description":"Destination language; common Chinese locale tags are normalized per provider."},"sourceLanguage":{"type":"string","description":"Source language; omission uses automatic detection."},"provider":{"type":"string","enum":["plamo"],"description":"Endpoint selection; omission uses the service's configured provider."},"sessionId":{"type":"string","description":"Existing Session for durable results; a cache miss requires it to be active. Omission keeps the call stateless."}},"required":["text","targetLanguage"],"additionalProperties":true},
           },
           strictCodec: {
             mode: 'strict',
-            typeSymbol: '@local/dsh-plamo-cot-translation/translator/types#TranslationRequest',
-            create: _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema,
+            typeSymbol: 'dsh-plamo-cot-translation/translator/types#TranslationRequest',
+            create: _dsh_plamo_cot_translation_plamoCotTranslation_translate_parameter_0_strict$schema,
             jsonSchema: {"type":"object","properties":{"text":{"type":"string","description":"Complete text submitted to the selected provider."},"targetLanguage":{"type":"string","description":"Destination language; common Chinese locale tags are normalized per provider."},"sourceLanguage":{"type":"string","description":"Source language; omission uses automatic detection."},"provider":{"type":"string","enum":["plamo"],"description":"Endpoint selection; omission uses the service's configured provider."},"sessionId":{"type":"string","description":"Existing Session for durable results; a cache miss requires it to be active. Omission keeps the call stateless."}},"required":["text","targetLanguage"],"additionalProperties":false},
           },
         },
@@ -76,8 +76,8 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
       cancellation: { parameter: 'signal' },
       result: {
         mode: 'strict',
-        typeSymbol: '@local/dsh-plamo-cot-translation#plamoCotTranslation/translate:result',
-        create: _local_dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema,
+        typeSymbol: 'dsh-plamo-cot-translation#plamoCotTranslation/translate:result',
+        create: _dsh_plamo_cot_translation_plamoCotTranslation_translate_result$schema,
         description: 'translated text; an uncached inactive Session joins ordinary GUI activation before retry. Failures omit the source and provider response. Cancellation stops this caller\'s wait, not shared activation.',
         jsonSchema: {"type":"string"},
       },

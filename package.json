@@ -1,10 +1,27 @@
 {
-  "name": "@local/dsh-plamo-cot-translation",
+  "name": "dsh-plamo-cot-translation",
   "version": "1.0.0",
-  "private": true,
   "description": "PLaMo 3 Translate running on this machine, connected to expanded reasoning",
+  "license": "MIT",
+  "author": "Minetake",
+  "private": true,
   "type": "module",
   "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/minetake01/dsh-plamo-cot-translation.git"
+  },
+  "homepage": "https://github.com/minetake01/dsh-plamo-cot-translation#readme",
+  "bugs": {
+    "url": "https://github.com/minetake01/dsh-plamo-cot-translation/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-bundle",
+    "translation",
+    "plamo",
+    "reasoning"
+  ],
   "main": "lib/cot.js",
   "exports": {
     ".": "./lib/cot.js",
@@ -30,6 +47,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.2"
   },
   "dependencies": {
     "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.3",

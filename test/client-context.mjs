@@ -5,7 +5,7 @@
  */
 
 /** Package name keying this bundle's page on the Plugins page. */
-export const BUNDLE = '@local/dsh-plamo-cot-translation'
+export const BUNDLE = 'dsh-plamo-cot-translation'
 
 /**
  * One Host configuration namespace with revision-fenced writes.

@@ -2,3 +2,6 @@
 node_modules/
 lib/
 test-build/
+
+# Archives produced by `npm pack`.
+*.tgz
