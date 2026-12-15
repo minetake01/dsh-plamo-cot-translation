@@ -7,7 +7,7 @@
 DSH の「思考（reasoning）」を展開したときのテキストを、**このマシン上で動く PLaMo 3 Translate** で翻訳する
 バンドルです。テキストは端末外に出ません。
 
-元にしているのは DSH `0.2.2-rc.3` の `@deepseek-ai/dsh-experimental-cot-translation-bundle` と
+元にしているのは DSH `0.3.0-rc.2` の `@deepseek-ai/dsh-experimental-cot-translation-bundle` と
 その 2 依存パッケージです。元の 4 プロバイダ（google / bing / deepseek-account / deepseek-official）は
 PLaMo 1 本に整理し、推論サーバへ PFML3 プロンプトで直接投げる実装に置き換えています。
 
@@ -66,6 +66,9 @@ npm run build
 このディレクトリを指定します。
 
 ## 前提
+
+DSH 本体は `^0.3.0-rc.2` が対象です（`package.json` の `engines.dsh` で宣言）。0.2 系では Session へ
+翻訳記録を書く API の配置が違うため、導入しても Host 側の読み込みで失敗します。
 
 OpenAI 互換の `/v1` を提供する PLaMo 3 Translate の推論サーバが、このマシンで動いていること
 （例: vLLM + `pfnet/plamo-3-translate-0.8b-W4A16`）。既定の接続先は `http://127.0.0.1:8000/v1` です。

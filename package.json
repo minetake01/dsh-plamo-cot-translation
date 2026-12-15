@@ -49,10 +49,11 @@
     "test": "node --test test/*.test.mjs"
   },
   "engines": {
-    "node": ">=22.22.2"
+    "node": ">=22.22.2",
+    "dsh": "^0.3.0-rc.2"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.2",
     "zod": "4.6.6"
   },
   "peerDependencies": {
@@ -60,6 +61,7 @@
     "@deepseek-ai/dsh-api-session-controller": "*",
     "@deepseek-ai/dsh-session": "*",
     "@deepseek-ai/dsh-session-persistence": "*",
+    "@deepseek-ai/dsh-session-store": "*",
     "@deepseek-ai/dsh-settings": "*",
     "@deepseek-ai/dsh-util-values": "*",
     "@deepseek-ai/schemastery": "*"
