@@ -1,6 +1,6 @@
 {
   "name": "dsh-plamo-cot-translation",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PLaMo 3 Translate running on this machine, connected to expanded reasoning",
   "license": "MIT",
   "author": "Minetake",
