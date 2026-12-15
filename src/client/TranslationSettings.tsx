@@ -2,6 +2,7 @@
 import { useId } from 'react'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { TranslationProvider } from '../translator/types.ts'
+import { MAX_TRANSLATION_CONCURRENCY, MIN_TRANSLATION_CONCURRENCY } from '../preferences.ts'
 import type { SectionName, SectionState } from './settings.ts'
 import { NS } from './locales.ts'
 import { stylesheet, sx } from './styles.ts'
@@ -45,7 +46,7 @@ function FieldReset(props: {
  */
 export function TranslationSettings(props: TranslationSettingsProps) {
   const { t } = props
-  const endpointId = useId(), modelId = useId(), specialId = useId(), languageId = useId()
+  const endpointId = useId(), modelId = useId(), specialId = useId(), languageId = useId(), concurrencyId = useId()
   const connection = props.useConnection(value => value)
   const language = props.useLanguage(value => value)
   const availableProviders = props.useAvailableProviders(value => value)
@@ -60,6 +61,7 @@ export function TranslationSettings(props: TranslationSettingsProps) {
   const endpoint = connection.fields.plamoEndpoint
   const model = connection.fields.plamoModel
   const special = connection.fields.plamoAddSpecialTokens
+  const concurrency = connection.fields.translationConcurrency
   const targetLanguage = language.fields.targetLanguage
   return <form className={sx.settings} aria-busy={saving || undefined}
     onSubmit={(event) => { event.preventDefault(); void props.save() }}>
@@ -97,6 +99,20 @@ export function TranslationSettings(props: TranslationSettingsProps) {
       </div>
       {availableProviders.length === 0 && <p role="status" className={sx.notice}>{t('providerUnavailable')}</p>}
       {connection.status === 'unavailable' && <p role="status" className={sx.notice}>{t('unavailable')}</p>}
+    </fieldset>
+    <fieldset className={sx.settingsGroup}>
+      <legend className={sx.settingsGroupTitle}>{t('parallelism')}</legend>
+      <div className={sx.settingsField}>
+        <label className={sx.settingsLabel} htmlFor={concurrencyId}>{t('concurrency')}</label>
+        <input id={concurrencyId} type="number" inputMode="numeric" min={MIN_TRANSLATION_CONCURRENCY}
+          max={MAX_TRANSLATION_CONCURRENCY} step={1} value={String(concurrency.draft)}
+          disabled={!connectionReady || saving} aria-invalid={concurrency.invalid || undefined}
+          onChange={(event) => { props.edit('connection', 'translationConcurrency', event.target.value) }} />
+        <small className={sx.settingsHint}>{t('concurrencyHint')}</small>
+        {concurrency.invalid && <small role="status" className={sx.failure}>{t('invalidConcurrency')}</small>}
+        <FieldReset label={t} overridden={concurrency.overridden} disabled={!connectionReady || saving}
+          onReset={() => { void props.reset('connection', 'translationConcurrency') }} />
+      </div>
     </fieldset>
     <fieldset className={sx.settingsGroup}>
       <legend className={sx.settingsGroupTitle}>{t('defaults')}</legend>

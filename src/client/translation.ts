@@ -1,5 +1,6 @@
-/** Sequential paragraph translation for one expanded reasoning disclosure. */
+/** Bounded parallel paragraph translation for one expanded reasoning disclosure. */
 import type { TranslationRequest } from '../translator/types.ts'
+import { MAX_TRANSLATION_CONCURRENCY, MIN_TRANSLATION_CONCURRENCY } from '../preferences.ts'
 
 /** One source fragment and its untranslated separator. */
 interface Fragment { text: string; suffix: string; complete: boolean }
@@ -9,6 +10,17 @@ export interface TranslationState { text: string; pending: boolean; failed: bool
 
 /** Cancellation-aware callback supplied by the Remote consumer. */
 export type TranslateText = (request: TranslationRequest, signal: AbortSignal) => Promise<string>
+
+/**
+ * Clamp a configured concurrency to the supported bounds.
+ * @param value - Host configuration or a stale snapshot value.
+ * @returns a whole number between 1 and 16.
+ */
+export function boundedConcurrency(value: number): number {
+  return Number.isFinite(value)
+    ? Math.min(MAX_TRANSLATION_CONCURRENCY, Math.max(MIN_TRANSLATION_CONCURRENCY, Math.floor(value)))
+    : MIN_TRANSLATION_CONCURRENCY
+}
 
 /**
  * Split reasoning into completed paragraphs and request-sized fragments.
@@ -41,26 +53,36 @@ export function reasoningFragments(text: string, running: boolean, maxTextChars:
   }
 }
 
-/** One lifecycle controller owns cancellation, request ordering, and stale-result exclusion. */
+/**
+ * One lifecycle controller owns cancellation, request ordering, and stale-result exclusion.
+ * Up to the configured number of fragments translate at once; display order stays the
+ * source order because publication joins the cache by fragment position.
+ */
 export class ReasoningTranslation {
   private readonly controller = new AbortController()
   private readonly cache = new Map<string, string>()
+  private readonly claimed = new Set<string>()
   private fragments: Fragment[] = []
-  private pending = false
+  private inFlight = 0
   private failed = false
+  private concurrency: number
 
   /**
    * @param selection - explicit provider and resolved target language.
    * @param maxTextChars - configured translator request limit.
+   * @param concurrency - how many fragments may translate at once.
    * @param translate - one cancellation-aware Remote request.
    * @param publish - component-local display state update.
    */
   constructor(
     private readonly selection: Pick<TranslationRequest, 'provider' | 'targetLanguage'>,
     private readonly maxTextChars: number,
+    concurrency: number,
     private readonly translate: TranslateText,
     private readonly publish: (state: TranslationState) => void,
-  ) {}
+  ) {
+    this.concurrency = boundedConcurrency(concurrency)
+  }
 
   /**
    * Adopt the current source and enqueue newly completed fragments.
@@ -69,12 +91,20 @@ export class ReasoningTranslation {
    */
   update(text: string, running: boolean): void {
     this.fragments = reasoningFragments(text, running, this.maxTextChars)
-    this.emit()
-    void this.run()
+    this.pump()
   }
 
   /** Retry untranslated fragments after a failed request. */
-  retry(): void { this.failed = false; void this.run() }
+  retry(): void { this.failed = false; this.pump() }
+
+  /**
+   * Adopt a new parallel bound without discarding translations already in flight.
+   * @param concurrency - configured number of fragments to translate at once.
+   */
+  setConcurrency(concurrency: number): void {
+    this.concurrency = boundedConcurrency(concurrency)
+    this.pump()
+  }
 
   /** Abort the disclosure's requests and suppress all later publications. */
   dispose(): void { this.controller.abort() }
@@ -87,28 +117,36 @@ export class ReasoningTranslation {
       const content = fragment.complete ? this.cache.get(fragment.text) ?? fragment.text : fragment.text
       return content + fragment.suffix
     }).join('')
-    this.publish({ text, pending: this.pending, failed: this.failed })
+    this.publish({ text, pending: this.inFlight > 0 && !this.failed, failed: this.failed })
   }
 
-  private async run(): Promise<void> {
-    if (this.pending || this.failed || this.isDisposed()) return
-    let next = this.fragments.find(fragment => fragment.complete && fragment.text.trim() !== '' && !this.cache.has(fragment.text))
-    if (next === undefined) return
-    this.pending = true
-    this.emit()
-    try {
-      while (next !== undefined) {
-        const translated = await this.translate({ ...this.selection, text: next.text }, this.controller.signal)
-        if (this.isDisposed()) return
-        this.cache.set(next.text, translated)
-        this.emit()
-        next = this.fragments.find(fragment => fragment.complete && fragment.text.trim() !== '' && !this.cache.has(fragment.text))
+  /** Claim untranslated fragments until the bound is reached; requests complete independently. */
+  private pump(): void {
+    if (this.isDisposed()) return
+    if (!this.failed) {
+      while (this.inFlight < this.concurrency) {
+        const fragment = this.fragments.find(candidate => candidate.complete
+          && candidate.text.trim() !== '' && !this.cache.has(candidate.text) && !this.claimed.has(candidate.text))
+        if (fragment === undefined) break
+        this.claimed.add(fragment.text)
+        this.inFlight += 1
+        void this.run(fragment)
       }
+    }
+    this.emit()
+  }
+
+  private async run(fragment: Fragment): Promise<void> {
+    try {
+      const translated = await this.translate({ ...this.selection, text: fragment.text }, this.controller.signal)
+      if (this.isDisposed()) return
+      this.cache.set(fragment.text, translated)
     } catch (_error) {
       if (!this.isDisposed()) this.failed = true
     } finally {
-      this.pending = false
-      this.emit()
+      this.claimed.delete(fragment.text)
+      this.inFlight -= 1
+      if (!this.isDisposed()) this.pump()
     }
   }
 }

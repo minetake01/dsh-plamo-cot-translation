@@ -26,6 +26,9 @@ test('client module: apply() mounts the Remote and both UI contributions', async
   assert.equal(body.options.priority, -1,
     'the single reasoning-body slot must use a priority distinct from the built-in plugin')
   assert.equal(typeof body.component, 'function')
+  const bodyFace = body.options.inject('session-1')
+  assert.equal(bodyFace.hooks.translationConcurrency.getSnapshot(), 4,
+    'the body translates with the concurrency the Host snapshot reports')
 
   const settings = registered.find(entry => entry.options.name === 'plugins.bundle.config')
   assert.equal(settings.options.locale, 'plamoCotTranslation')

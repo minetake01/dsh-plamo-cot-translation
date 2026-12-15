@@ -20,6 +20,7 @@ PLaMo 1 本に整理し、推論サーバへ PFML3 プロンプトで直接投�
 ├─ src/
 │  ├─ translator/           # Host: ctx.plamoTranslator サービス（plamo プロバイダ）
 │  │  ├─ index.ts           #   設定・ルーティング・Session 永続化の入口
+│  │  ├─ limiter.ts         #   同時翻訳数の上限（並列リクエストの入場制御）
 │  │  ├─ endpoint.ts        #   接続先検証（Host 設定と設定画面で共有）
 │  │  ├─ plamo.ts           #   PFML3 組み立て・/v1/completions・応答検証
 │  │  ├─ languages.ts       #   BCP 47 → PLaMo の言語コード
@@ -85,6 +86,7 @@ curl -s http://127.0.0.1:8000/v1/models
 | エンドポイント | `http://127.0.0.1:8000/v1` | OpenAI 互換の base URL |
 | モデル名 | `plamo-3-translate` | `--served-model-name` と一致させる |
 | BOS トークンを付与する | `true` | vLLM は `true`、llama.cpp など BOS 自動付与のサーバは `false` |
+| 同時翻訳数 | `4` | 同時に翻訳する段落数（1〜16） |
 | 翻訳先の言語 | `auto` | `auto` は UI の言語。`ja` などの固定も可 |
 
 変更した項目は「上書き済み」になり、「デフォルトに戻す」でバンドル既定値に戻せます。ホーム側の
@@ -100,6 +102,7 @@ curl -s http://127.0.0.1:8000/v1/models
 | `plamoMaxOutputTokens` | `2048` | `max_tokens` |
 | `probeTimeoutMs` | `2000` | 起動確認（`/models`）の上限 |
 | `maxTextChars` | `4000` | 1 リクエストの最大 UTF-16 文字数（段落分割の境界） |
+| `translationConcurrency` | `4` | 同時に翻訳するリクエスト数（1〜16） |
 
 ## 開発
 
@@ -109,17 +112,18 @@ npm run build     # lib/ と test-build/ を生成
 npm test          # 翻訳ロジックとクライアント（翻訳 UI・設定画面）の配線
 ```
 
-`npm test` は 5 種類（計 26 件）を確認します。
-- `test/logic.test.mjs` — PFML3 の組み立て、BCP 47 の正規化、終端トークンの除去、接続先の検証
+`npm test` は 5 種類（計 33 件）を確認します。
+- `test/logic.test.mjs` — PFML3 の組み立て、BCP 47 の正規化、終端トークンの除去、接続先の検証、
+  同時翻訳リミッタ（上限と待機中のキャンセル）
 - `test/request.test.mjs` — 失敗時の分類（空応答・上限到達・HTTP エラー・応答サイズ・到達不能）と、
   到達不能でも別プロバイダへ流れないこと
 - `test/client-mount.test.mjs` — ビルド済み `lib/client.js` を DSH のクライアントモジュールローダー
   形式（`window.__ModuleLoader__.load`）で読み込み、Remote のマウント、
   `conversation.chat.reasoning.body` と `plugins.bundle.config` への登録が成立すること
 - `test/client-render.test.mjs` — jsdom 上で実コンポーネントを描画し、完了した段落が
-  順に翻訳要求され、訳文が DOM に反映されること
-- `test/client-settings.test.mjs` — jsdom 上で設定画面を描画し、下書きの保存・不正な接続先の拒否・
-  上書きのリセットが成立すること
+  設定した同時訳数まで並列に要求され、訳文が DOM に反映されること
+- `test/client-settings.test.mjs` — jsdom 上で設定画面を描画し、下書きの保存・不正な接続先や
+  同時訳数の拒否・上書きのリセットが成立すること
 
 稼働中のサーバに対して、**この実装が組み立てた PFML3 をそのまま投げる**確認は次で行えます。
 

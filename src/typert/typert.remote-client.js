@@ -6,6 +6,7 @@ import { createTypertRemoteInfo } from '@deepseek-ai/dsh-typert-protocol/remote-
 let _dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema$value
 const _dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema = () => (_dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema$value ??= z.object({
   'maxTextChars': z.number().describe('Maximum UTF-16 text length accepted by one translation request.'),
+  'maxConcurrency': z.number().describe('Maximum number of translation requests the Host dispatches at once.'),
   'preferences': z.object({
   'provider': z.literal("plamo").describe('Explicit provider selection; requests never fall back to another provider.'),
   'targetLanguage': z.string().describe('BCP 47 language code, or auto to follow the UI language.'),
@@ -45,8 +46,8 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         mode: 'strict',
         typeSymbol: 'dsh-plamo-cot-translation/types#CotTranslationSnapshot',
         create: _dsh_plamo_cot_translation_plamoCotTranslation_limits_result$schema,
-        description: 'authoritative preferences, eligible routes, and maximum UTF-16 text length per request.',
-        jsonSchema: {"type":"object","properties":{"maxTextChars":{"type":"number","description":"Maximum UTF-16 text length accepted by one translation request."},"preferences":{"type":"object","properties":{"provider":{"type":"string","enum":["plamo"],"description":"Explicit provider selection; requests never fall back to another provider."},"targetLanguage":{"type":"string","description":"BCP 47 language code, or auto to follow the UI language."}},"required":["provider","targetLanguage"],"additionalProperties":true,"description":"Current accepted provider and target-language preferences."},"availableProviders":{"type":"array","items":{"type":"string","enum":["plamo"]},"description":"Anonymous endpoints and native paid routes currently eligible for translation."}},"required":["maxTextChars","preferences","availableProviders"],"additionalProperties":true},
+        description: 'authoritative preferences, eligible routes, and the per-request limits.',
+        jsonSchema: {"type":"object","properties":{"maxTextChars":{"type":"number","description":"Maximum UTF-16 text length accepted by one translation request."},"maxConcurrency":{"type":"number","description":"Maximum number of translation requests the Host dispatches at once."},"preferences":{"type":"object","properties":{"provider":{"type":"string","enum":["plamo"],"description":"Explicit provider selection; requests never fall back to another provider."},"targetLanguage":{"type":"string","description":"BCP 47 language code, or auto to follow the UI language."}},"required":["provider","targetLanguage"],"additionalProperties":true,"description":"Current accepted provider and target-language preferences."},"availableProviders":{"type":"array","items":{"type":"string","enum":["plamo"]},"description":"Anonymous endpoints and native paid routes currently eligible for translation."}},"required":["maxTextChars","maxConcurrency","preferences","availableProviders"],"additionalProperties":true},
       },
       sourceLocation: {"file":"packages/experimental/client-ui-cot-translation/src/index.ts","line":47,"column":9},
     },

@@ -47,10 +47,13 @@ export const stylesheet = `
   color: var(--dsw-alias-label-primary); }
 .${sx.settingsField} { display: flex; flex-direction: column; gap: 6px; }
 .${sx.settingsLabel} { font-size: 13px; color: var(--dsw-alias-label-primary); }
-.${sx.settingsField} input[type="text"] { min-height: 32px; padding: 0 8px; font: inherit;
+.${sx.settingsField} input[type="text"],
+.${sx.settingsField} input[type="number"] { min-height: 32px; padding: 0 8px; font: inherit;
   border: 0.5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
-.${sx.settingsField} input[type="text"]:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+.${sx.settingsField} input[type="number"] { max-width: 120px; }
+.${sx.settingsField} input[type="text"]:focus-visible,
+.${sx.settingsField} input[type="number"]:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
   outline-offset: 1px; }
 .${sx.settingsField} input[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
 .${sx.settingsField} input:disabled { opacity: 0.55; }

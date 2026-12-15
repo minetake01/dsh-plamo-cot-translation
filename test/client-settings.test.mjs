@@ -22,13 +22,14 @@ const { createRoot } = await import('react-dom/client')
 const act = React.act
 const clientModule = loadClientModule()
 
-const defaults = { plamoEndpoint: 'http://127.0.0.1:8000/v1', plamoModel: 'plamo-3-translate', plamoAddSpecialTokens: true }
+const defaults = { plamoEndpoint: 'http://127.0.0.1:8000/v1', plamoModel: 'plamo-3-translate', plamoAddSpecialTokens: true, translationConcurrency: 4 }
 const labels = {
   connection: '接続', defaults: '翻訳の既定', provider: '翻訳モデル', plamo: 'PLaMo 3 Translate (ローカル)',
   providerUnavailable: 'ローカル翻訳サーバに接続できません。', localNotice: '翻訳はこのマシン上のモデルが実行します。',
   endpoint: 'エンドポイント', endpointHint: 'OpenAI 互換 base URL', invalidEndpoint: '認証情報やフラグメントを含まない http(s) URL を入力してください。',
   model: 'モデル名', modelHint: '提供モデル名', invalidModel: '提供モデル名を入力してください。',
   addSpecialTokens: 'BOS トークンを付与する (vLLM)', addSpecialTokensHint: 'BOS 自動付与のサーバではオフ',
+  parallelism: '並列処理', concurrency: '同時翻訳数', concurrencyHint: '同時に翻訳する段落数', invalidConcurrency: '1〜16 の整数を入力してください。',
   targetLanguage: '翻訳先の言語', targetLanguageHint: 'auto は UI の言語', invalidLanguage: 'auto または言語コードを入力してください。',
   overridden: '上書き済み', reset: 'デフォルトに戻す', unavailable: '編集できません。', readOnly: '読み取り専用です。',
   saveFailed: '受け入れられませんでした。', save: '保存', saving: '保存中…',
@@ -128,5 +129,31 @@ test('settings page: reset clears the override and restores the inherited value'
   await act(async () => { reset.click(); await settle() })
   assert.deepEqual(translator.writes, [{ op: 'unset', field: 'plamoModel' }])
   assert.equal(container.querySelectorAll('input[type="text"]')[1].value, 'plamo-3-translate')
+  await act(async () => { root.unmount() })
+})
+
+test('settings page: concurrency is edited as a bounded number', async () => {
+  const { container, root, translator } = await renderSettings()
+  const concurrency = container.querySelector('input[type="number"]')
+  assert.equal(concurrency.value, '4', 'the accepted concurrency fills the control')
+
+  await act(async () => { type(concurrency, '16') })
+  const save = container.querySelector('button[type="submit"]')
+  await act(async () => { save.click(); await settle() })
+  assert.deepEqual(translator.writes, [{ op: 'mutate', ops: [{ op: 'set', path: ['translationConcurrency'], value: 16 }] }])
+  assert.equal(container.querySelector('input[type="number"]').value, '16')
+  await act(async () => { root.unmount() })
+})
+
+test('settings page: an out-of-range concurrency blocks saving', async () => {
+  const { container, root, translator } = await renderSettings()
+  const concurrency = container.querySelector('input[type="number"]')
+  await act(async () => { type(concurrency, '17') })
+  const save = container.querySelector('button[type="submit"]')
+  assert.equal(save.disabled, true)
+  assert.equal(concurrency.getAttribute('aria-invalid'), 'true')
+  assert.match(container.textContent, /1〜16 の整数を入力してください。/)
+  await act(async () => { save.click(); await settle() })
+  assert.deepEqual(translator.writes, [], 'nothing invalid reaches the Host')
   await act(async () => { root.unmount() })
 })

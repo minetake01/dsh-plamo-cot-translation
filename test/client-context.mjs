@@ -66,7 +66,7 @@ export function createClientContext({ preferences = { provider: 'plamo', targetL
       requestedForms.push(id)
       if (forms[id] === undefined) {
         forms[id] = id === 'plamo-translator'
-          ? createSettingsForm({ plamoEndpoint: 'http://127.0.0.1:8000/v1', plamoModel: 'plamo-3-translate', plamoAddSpecialTokens: true })
+          ? createSettingsForm({ plamoEndpoint: 'http://127.0.0.1:8000/v1', plamoModel: 'plamo-3-translate', plamoAddSpecialTokens: true, translationConcurrency: 4 })
           : createSettingsForm({ targetLanguage: 'auto' })
       }
       return forms[id]
@@ -95,7 +95,7 @@ export function createClientContext({ preferences = { provider: 'plamo', targetL
       $on() { return { dispose: () => {} } },
       plamoCotTranslation: {
         async limits() {
-          return { ok: true, value: { maxTextChars: 4000,
+          return { ok: true, value: { maxTextChars: 4000, maxConcurrency: 4,
             preferences: { ...preferences }, availableProviders: [...providers] } }
         },
         async translate() { return { ok: true, value: '訳文' } },

@@ -8,12 +8,15 @@ import { TranslationError } from './error.ts'
 import { TranslationStorage, type TranslationLog } from './storage.ts'
 import { plamoRecipe, pfml3Prompt, probePlamo, requestTranslation, type PlamoConfig } from './plamo.ts'
 import { endpointUrl } from './endpoint.ts'
+import { RequestLimiter } from './limiter.ts'
+import { MAX_TRANSLATION_CONCURRENCY, MIN_TRANSLATION_CONCURRENCY, TRANSLATION_CONCURRENCY_DEFAULT } from '../preferences.ts'
 
 export type * from './types.ts'
 export { TranslationError } from './error.ts'
 export { normalizeLanguageTag } from './languages.ts'
 export { endpointUrl } from './endpoint.ts'
 export { pfml3Prompt, stripTerminator } from './plamo.ts'
+export { RequestLimiter } from './limiter.ts'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -42,6 +45,8 @@ export interface Config {
   plamoMaxOutputTokens: number
   /** Maximum UTF-16 code units per request; at least two to admit one supplementary-plane character. */
   maxTextChars: number
+  /** Live number of translation requests dispatched at once, from 1 to 16. */
+  translationConcurrency: Volatile<number>
   /** Deadline for the availability probe, in milliseconds. */
   probeTimeoutMs: number
   /** Maximum accepted response-body size in bytes. */
@@ -61,15 +66,19 @@ export default class Translator extends Service {
     plamoMaxOutputTokens: z.natural().min(1).default(2_048),
     probeTimeoutMs: z.natural().min(1).max(2_147_483_647).default(2_000),
     maxTextChars: z.natural().min(2).default(4_000),
+    translationConcurrency: z.natural().min(MIN_TRANSLATION_CONCURRENCY).max(MAX_TRANSLATION_CONCURRENCY)
+      .default(TRANSLATION_CONCURRENCY_DEFAULT).volatile(),
     maxResponseBytes: z.natural().min(1).default(1024 * 1024),
   })
 
   private readonly lifetime = new AbortController()
   private readonly pending = new Set<Promise<void>>()
   private readonly storage: TranslationStorage
+  private readonly limiter: RequestLimiter
 
   constructor(ctx: Context, private readonly config: Config) {
     super(ctx, 'plamoTranslator')
+    this.limiter = new RequestLimiter(() => this.config.translationConcurrency.get())
     this.storage = new TranslationStorage(ctx)
     // The bundle page renders this entry's live fields; no schema-generated page exists.
     ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
@@ -81,6 +90,9 @@ export default class Translator extends Service {
 
   /** Maximum UTF-16 code units accepted by one request. */
   get maxTextChars(): number { return this.config.maxTextChars }
+
+  /** Live number of requests the limiter dispatches at once. */
+  get maxConcurrency(): number { return this.config.translationConcurrency.get() }
 
   /**
    * Inspect the local server without sending text.
@@ -137,14 +149,17 @@ export default class Translator extends Service {
       const prompt = pfml3Prompt(spec)
       const requestSeq = log === undefined ? undefined : await log.request(identity)
       combined.throwIfAborted()
-      const timer = AbortSignal.timeout(this.config.plamoTimeoutMs)
-      let text: string
-      try {
-        text = await requestTranslation(plamo, prompt, AbortSignal.any([combined, timer]))
-      } catch (error) {
-        if (timer.aborted) throw new TranslationError('TRANSLATION_TIMEOUT', 'PLaMo translation timed out')
-        throw error
-      }
+      // The deadline starts when the request leaves this queue, so waiting for a slot
+      // cannot consume a fragment's timeout.
+      const text = await this.limiter.run(combined, async () => {
+        const timer = AbortSignal.timeout(this.config.plamoTimeoutMs)
+        try {
+          return await requestTranslation(plamo, prompt, AbortSignal.any([combined, timer]))
+        } catch (error) {
+          if (timer.aborted) throw new TranslationError('TRANSLATION_TIMEOUT', 'PLaMo translation timed out')
+          throw error
+        }
+      })
       combined.throwIfAborted()
       if (log !== undefined && requestSeq !== undefined) await log.result(requestSeq, text)
       return text

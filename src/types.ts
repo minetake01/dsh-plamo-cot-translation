@@ -10,10 +10,12 @@ export interface CotTranslationPreferences {
   targetLanguage: string
 }
 
-/** Authoritative preferences, eligible routes, and the request limit. */
+/** Authoritative preferences, eligible routes, and the request limits. */
 export interface CotTranslationSnapshot {
   /** Maximum UTF-16 text length accepted by one translation request. */
   maxTextChars: number
+  /** Maximum number of translation requests the Host dispatches at once. */
+  maxConcurrency: number
   /** Current accepted provider and target-language preferences. */
   preferences: CotTranslationPreferences
   /** Routes currently eligible for translation. */

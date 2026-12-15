@@ -14,6 +14,7 @@ export interface TranslationBodyInjected {
     preferences: HostObservable<CotTranslationPreferences>
     translationLocale: HostObservable<LocaleSnapshot>
     translationLimit: HostObservable<number>
+    translationConcurrency: HostObservable<number>
   }
   translate: TranslateText
 }
@@ -31,12 +32,18 @@ export function TranslationBody(props: TranslationBodyProps) {
   const preferences = props.usePreferences(value => value)
   const locale = props.useTranslationLocale(value => value.active)
   const maxTextChars = props.useTranslationLimit(value => value)
+  const concurrency = props.useTranslationConcurrency(value => value)
   const targetLanguage = preferences.targetLanguage === 'auto' ? locale : preferences.targetLanguage
   const [state, setState] = useState<TranslationState>({ text, pending: false, failed: false })
   const [original, setOriginal] = useState(false)
   const translation = useRef<ReasoningTranslation>()
+  const concurrencyRef = useRef(concurrency)
   useEffect(() => {
-    const controller = new ReasoningTranslation({ provider: preferences.provider, targetLanguage }, maxTextChars, translate, setState)
+    concurrencyRef.current = concurrency
+    translation.current?.setConcurrency(concurrency)
+  }, [concurrency])
+  useEffect(() => {
+    const controller = new ReasoningTranslation({ provider: preferences.provider, targetLanguage }, maxTextChars, concurrencyRef.current, translate, setState)
     translation.current = controller
     return () => { controller.dispose(); translation.current = undefined }
   }, [preferences.provider, targetLanguage, maxTextChars, translate])

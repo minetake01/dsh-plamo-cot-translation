@@ -2,7 +2,9 @@
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { createSnapshotStore, type ObservableSnapshot, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { endpointUrl } from '../translator/endpoint.ts'
-import { LANGUAGE_PREFERENCE_PATTERN } from '../preferences.ts'
+import {
+  LANGUAGE_PREFERENCE_PATTERN, MAX_TRANSLATION_CONCURRENCY, MIN_TRANSLATION_CONCURRENCY, TRANSLATION_CONCURRENCY_DEFAULT,
+} from '../preferences.ts'
 
 /** Profile entry ids whose volatile fields the bundle's page edits. */
 export const CONNECTION_ENTRY = 'plamo-translator'
@@ -16,7 +18,7 @@ export type SectionName = 'connection' | 'language'
 
 /** One staged control and the value the Host last accepted for it. */
 export interface FieldState {
-  readonly kind: 'text' | 'toggle'
+  readonly kind: 'text' | 'toggle' | 'number'
   /** Value the control shows: the staged draft while dirty, otherwise the accepted value. */
   readonly draft: string | boolean
   /** Value the Host currently resolves for this field. */
@@ -73,6 +75,16 @@ const CONNECTION_FIELDS: readonly FieldSpec[] = [{
   key: 'plamoAddSpecialTokens', kind: 'toggle',
   parse: draft => typeof draft === 'boolean' ? draft : undefined,
   format: value => value === true,
+}, {
+  key: 'translationConcurrency', kind: 'number',
+  parse: draft => {
+    if (typeof draft !== 'string') return undefined
+    const value = Number(draft.trim())
+    return Number.isInteger(value) && value >= MIN_TRANSLATION_CONCURRENCY && value <= MAX_TRANSLATION_CONCURRENCY
+      ? value : undefined
+  },
+  format: value => typeof value === 'number' && Number.isInteger(value)
+    ? String(value) : String(TRANSLATION_CONCURRENCY_DEFAULT),
 }]
 
 /** Language fields of the `cot-translation` entry; the single provider is not a choice. */

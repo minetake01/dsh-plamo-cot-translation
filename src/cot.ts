@@ -41,7 +41,7 @@ export default class CotTranslationController extends TypertRemoteService {
   /**
    * Read accepted translation preferences and the current request limit without sending text.
    * @param signal - browser query cancellation or Remote contribution withdrawal.
-   * @returns authoritative preferences, eligible routes, and maximum UTF-16 text length per request.
+   * @returns authoritative preferences, eligible routes, and the per-request limits.
    */
   @Remote
   async limits(signal: AbortSignal): Promise<CotTranslationSnapshot> {
@@ -49,6 +49,7 @@ export default class CotTranslationController extends TypertRemoteService {
     const availableProviders = await this.ctx.plamoTranslator.availableProviders(signal)
     signal.throwIfAborted()
     return { maxTextChars: this.ctx.plamoTranslator.maxTextChars,
+      maxConcurrency: this.ctx.plamoTranslator.maxConcurrency,
       preferences: { provider: this.config.provider, targetLanguage: this.config.targetLanguage.get() }, availableProviders }
   }
 

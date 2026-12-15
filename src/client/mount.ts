@@ -11,6 +11,7 @@ import type {} from '../typert/typert.remote-client.js'
 import type { RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { CotTranslationPreferences, CotTranslationSnapshot } from '../preferences.ts'
+import { TRANSLATION_CONCURRENCY_DEFAULT } from '../preferences.ts'
 import { TranslationBody, type TranslationBodyInjected } from './TranslationBody.tsx'
 import { TranslationSettings } from './TranslationSettings.tsx'
 import { BUNDLE_NAME, CONNECTION_ENTRY, PREFERENCES_ENTRY, TranslationSettingsModel } from './settings.ts'
@@ -52,6 +53,7 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
   if (!initial.ok) throw initial.error
   const preferences = createSnapshotStore(initial.value.preferences)
   const translationLimit = createSnapshotStore(initial.value.maxTextChars)
+  const translationConcurrency = createSnapshotStore(initial.value.maxConcurrency ?? TRANSLATION_CONCURRENCY_DEFAULT)
   const availableProviders = createSnapshotStore(initial.value.availableProviders)
   acceptedRevision = lastReadRevision
   function refresh(): void {
@@ -62,6 +64,7 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
         if (result?.ok) {
           preferences.set(result.value.preferences)
           translationLimit.set(result.value.maxTextChars)
+          translationConcurrency.set(result.value.maxConcurrency ?? TRANSLATION_CONCURRENCY_DEFAULT)
           availableProviders.set(result.value.availableProviders)
           acceptedRevision = lastReadRevision
         }
@@ -81,7 +84,7 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
   ctx.effect(() => [connectionScope.subscribe(invalidate), languageScope.subscribe(invalidate)])
   ctx.effect(() => ctx.locale.register(NS, { en, ja }))
   const injected = (sessionId: SessionId): TranslationBodyInjected => ({
-    hooks: { preferences, translationLocale: ctx.locale, translationLimit },
+    hooks: { preferences, translationLocale: ctx.locale, translationLimit, translationConcurrency },
     translate: async (request, signal) => {
       if (acceptedRevision !== revision) refresh()
       while (updating !== undefined) await updating
